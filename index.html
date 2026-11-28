@@ -18,21 +18,22 @@
     --serif-bn:'Noto Serif Bengali','Noto Sans Bengali',serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  button:focus-visible,summary:focus-visible{outline:2.5px solid var(--red);outline-offset:2px}
   html{scroll-behavior:smooth}
   body{
     background:var(--paper);
     background-image:radial-gradient(rgba(34,34,58,.07) 1px,transparent 1px);
     background-size:22px 22px;
     color:var(--ink); font-family:var(--bn); min-height:100vh;
-    padding:28px 18px 40px;
+    padding:28px 20px 40px;
   }
   .wrap{max-width:1080px;margin:0 auto}
   /* ---------- header : typewriter brand plate ---------- */
-  header{text-align:center;margin-bottom:26px;animation:rise .5s ease both}
+  header{text-align:center;margin-bottom:24px;animation:rise .5s ease both}
   .plate{
     display:inline-block;border:2.5px solid var(--line);border-radius:6px;
     background:var(--ink);color:var(--paper);
-    padding:10px 22px 8px;box-shadow:5px 5px 0 var(--red);
+    padding:12px 24px 8px;box-shadow:5px 5px 0 var(--red);
   }
   .plate .en{font-family:var(--mono);font-weight:700;letter-spacing:.28em;font-size:13px;color:#f3d9a4}
   .plate h1{font-family:var(--serif-bn);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.15;margin-top:2px}
@@ -43,10 +44,10 @@
   @keyframes blink{50%{opacity:0}}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   /* ---------- direction switch ---------- */
-  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 auto 22px;animation:rise .5s .08s ease both}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 auto 24px;animation:rise .5s .08s ease both}
   .seg{display:flex;border:2.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet);box-shadow:4px 4px 0 rgba(34,34,58,.9)}
   .seg button{
-    font-family:var(--bn);font-weight:700;font-size:15px;padding:11px 18px;
+    font-family:var(--bn);font-weight:700;font-size:15px;padding:12px 20px;
     background:transparent;border:0;cursor:pointer;color:var(--ink-soft);
     transition:background .15s,color .15s;line-height:1.3;
   }
@@ -67,22 +68,23 @@
   .pane + .pane{border-left:2.5px solid var(--line)}
   .pane-head{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
-    background:var(--ink);color:var(--paper);padding:10px 14px;
+    background:var(--ink);color:var(--paper);padding:12px 16px;
   }
   .pane-head .lbl{font-weight:700;font-size:15px}
   .pane-head .lbl small{font-family:var(--mono);font-weight:400;font-size:11px;color:#f3d9a4;letter-spacing:.05em;display:block}
-  .pane-head .tag{font-family:var(--mono);font-size:11px;border:1.5px solid #f3d9a4;color:#f3d9a4;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .pane-head .tag{font-family:var(--mono);font-size:11px;border:1.5px solid #f3d9a4;color:#f3d9a4;border-radius:999px;padding:4px 8px;white-space:nowrap}
   textarea{
     width:100%;flex:1;min-height:260px;border:0;outline:none;resize:vertical;
-    padding:18px 18px 14px;font-size:19px;line-height:1.85;background:var(--sheet);color:var(--ink);
-    background-image:repeating-linear-gradient(transparent 0 35px,rgba(34,34,58,.08) 35px 36px);
+    padding:16px;font-size:19px;line-height:1.85;background:var(--sheet);color:var(--ink);
+    background-image:linear-gradient(rgba(34,34,58,.08) 1px,transparent 1px);
+    background-size:100% 35.15px;
     background-attachment:local;
   }
-  textarea::placeholder{color:#9a9ab0}
-  textarea.bijoy{font-family:var(--mono);font-size:17px;line-height:1.9;letter-spacing:.01em}
+  textarea::placeholder{color:#8a8aa0}
+  textarea.bijoy{font-family:var(--mono);font-size:17px;line-height:1.9;letter-spacing:.01em;background-size:100% 32.3px}
   textarea.unicode{font-family:var(--bn)}
   textarea:focus{background-color:#fffef9}
-  .pane-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:2px dashed rgba(34,34,58,.35);background:var(--paper-2);flex-wrap:wrap}
+  .pane-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-top:2px dashed rgba(34,34,58,.35);background:var(--paper-2);flex-wrap:wrap}
   .counts{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft)}
   .counts b{color:var(--ink)}
   .btn{
@@ -96,8 +98,8 @@
   .btn.copied{background:var(--green);border-color:#145c39;color:#fff}
   .hint{
     display:none;margin-top:12px;border:2px solid var(--red);background:#fdeceb;color:#7b1f14;
-    border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.55;
-    align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
+    border-radius:10px;padding:12px 16px;font-size:14.5px;line-height:1.55;
+    align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;
   }
   .hint.show{display:flex;animation:rise .3s ease both}
   .hint button{flex-shrink:0}
@@ -109,13 +111,13 @@
   .rt.bad .dot{background:var(--red)}
   .rt.bad{color:var(--red);font-weight:700}
   /* ---------- quick phrases ---------- */
-  .quick{margin-top:26px;animation:rise .5s .24s ease both}
-  .quick h2{font-size:15px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;text-align:center}
+  .quick{margin-top:24px;animation:rise .5s .24s ease both}
+  .quick h2{font-size:15px;font-family:var(--mono);letter-spacing:.04em;color:var(--ink-soft);margin-bottom:8px;text-align:center}
   .quick h2 span{color:var(--red)}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .chip{
     font-family:var(--bn);font-size:15.5px;font-weight:600;cursor:pointer;
-    background:var(--sheet);border:2px solid var(--line);border-radius:999px;padding:9px 18px;
+    background:var(--sheet);border:2px solid var(--line);border-radius:999px;padding:8px 16px;
     box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s;
   }
   .chip:hover{background:#ffe9c9;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
@@ -123,24 +125,24 @@
   .chip small{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:6px}
   /* ---------- about ---------- */
   details.about{
-    margin-top:30px;border:2.5px solid var(--line);border-radius:12px;background:var(--sheet);
+    margin-top:32px;border:2.5px solid var(--line);border-radius:12px;background:var(--sheet);
     box-shadow:5px 5px 0 rgba(34,34,58,.9);animation:rise .5s .28s ease both;
   }
-  details.about summary{cursor:pointer;font-weight:700;font-size:16px;padding:15px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.about summary{cursor:pointer;font-weight:700;font-size:16px;padding:16px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center}
   details.about summary::-webkit-details-marker{display:none}
   details.about summary::after{content:"+";font-family:var(--mono);font-size:22px;color:var(--red)}
   details.about[open ] summary::after{content:"–"}
-  details.about .body{padding:0 20px 18px;line-height:1.8;font-size:15.5px;color:var(--ink-soft)}
+  details.about .body{padding:0 20px 16px;line-height:1.8;font-size:15.5px;color:var(--ink-soft)}
   details.about .body b{color:var(--ink)}
   details.about .body code{font-family:var(--mono);font-size:13.5px;background:var(--paper-2);padding:1px 6px;border-radius:5px;color:var(--red-dark)}
   details.about .body ul{margin:6px 0 6px 20px}
-  footer{text-align:center;margin-top:30px;color:var(--ink-soft);font-size:14px;line-height:1.7}
+  footer{text-align:center;margin-top:32px;color:var(--ink-soft);font-size:14px;line-height:1.7}
   footer a{color:var(--red-dark);font-weight:700;text-decoration:none;border-bottom:2px solid var(--red)}
   @media (max-width:760px){
     .editor{grid-template-columns:1fr}
     .pane + .pane{border-left:0;border-top:2.5px solid var(--line)}
-    textarea{min-height:190px}
-    .seg button{padding:10px 12px;font-size:14px}
+    textarea{min-height:192px}
+    .seg button{padding:12px;font-size:14px}
     body{padding:20px 12px 32px}
   }
 </style>
@@ -158,9 +160,9 @@
   </header>
 
   <div class="controls">
-    <div class="seg" role="tablist" aria-label="Conversion direction">
-      <button id="dir-b2u" class="active" type="button">Bijoy → Unicode<small>বিজয় → ইউনিকোড</small></button>
-      <button id="dir-u2b" type="button">Unicode → Bijoy<small>ইউনিকোড → বিজয়</small></button>
+    <div class="seg" role="group" aria-label="Conversion direction">
+      <button id="dir-b2u" class="active" type="button" aria-pressed="true">Bijoy → Unicode<small>বিজয় → ইউনিকোড</small></button>
+      <button id="dir-u2b" type="button" aria-pressed="false">Unicode → Bijoy<small>ইউনিকোড → বিজয়</small></button>
     </div>
     <button class="swap" id="swapBtn" type="button" title="Swap direction / দিক বদলান" aria-label="Swap direction">⇄</button>
   </div>
@@ -313,6 +315,8 @@
     direction = d;
     dirB2U.classList.toggle('active', d === 'b2u');
     dirU2B.classList.toggle('active', d === 'u2b');
+    dirB2U.setAttribute('aria-pressed', d === 'b2u');
+    dirU2B.setAttribute('aria-pressed', d === 'u2b');
     if (d === 'b2u'){
       inLabel.textContent = 'Bijoy লেখা'; inSub.textContent = 'INPUT · SutonnyMJ / বিজয়'; inTag.textContent = 'ASCII';
       outLabel.textContent = 'ইউনিকোড বাংলা'; outSub.textContent = 'OUTPUT · Unicode'; outTag.textContent = 'U+0980–U+09FF';
