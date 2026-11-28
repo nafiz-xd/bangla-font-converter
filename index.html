@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bijoy ⇄ Unicode — বিজয় ↔ ইউনিকোড বাংলা কনভার্টার</title>
+<meta name="description" content="Bijoy (SutonnyMJ) ↔ Unicode Bangla converter. Works fully offline in your browser — বিজয় থেকে ইউনিকোড ও ইউনিকোড থেকে বিজয়।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f1e5; --paper-2:#efe8d6; --sheet:#fffdf6;
+    --ink:#22223a; --ink-soft:#55556e; --line:#22223a;
+    --red:#c0392b; --red-dark:#96281b; --green:#1e7d4f;
+    --mono:'Space Mono',ui-monospace,'Courier New',monospace;
+    --bn:'Noto Sans Bengali','Noto Serif Bengali',system-ui,sans-serif;
+    --serif-bn:'Noto Serif Bengali','Noto Sans Bengali',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(rgba(34,34,58,.07) 1px,transparent 1px);
+    background-size:22px 22px;
+    color:var(--ink); font-family:var(--bn); min-height:100vh;
+    padding:28px 18px 40px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  /* ---------- header : typewriter brand plate ---------- */
+  header{text-align:center;margin-bottom:26px;animation:rise .5s ease both}
+  .plate{
+    display:inline-block;border:2.5px solid var(--line);border-radius:6px;
+    background:var(--ink);color:var(--paper);
+    padding:10px 22px 8px;box-shadow:5px 5px 0 var(--red);
+  }
+  .plate .en{font-family:var(--mono);font-weight:700;letter-spacing:.28em;font-size:13px;color:#f3d9a4}
+  .plate h1{font-family:var(--serif-bn);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.15;margin-top:2px}
+  .plate h1 .arrow{color:var(--red);-webkit-text-stroke:0}
+  header p.sub{margin-top:16px;font-size:16px;color:var(--ink-soft);line-height:1.6}
+  header p.sub b{color:var(--ink)}
+  .cursor{display:inline-block;width:9px;height:1.1em;background:var(--red);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* ---------- direction switch ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 auto 22px;animation:rise .5s .08s ease both}
+  .seg{display:flex;border:2.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet);box-shadow:4px 4px 0 rgba(34,34,58,.9)}
+  .seg button{
+    font-family:var(--bn);font-weight:700;font-size:15px;padding:11px 18px;
+    background:transparent;border:0;cursor:pointer;color:var(--ink-soft);
+    transition:background .15s,color .15s;line-height:1.3;
+  }
+  .seg button small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.06em}
+  .seg button.active{background:var(--ink);color:var(--paper)}
+  .seg button.active small{color:#f3d9a4}
+  .swap{
+    font-family:var(--mono);font-weight:700;font-size:20px;line-height:1;
+    width:48px;height:48px;border-radius:50%;border:2.5px solid var(--line);
+    background:var(--red);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink);
+    transition:transform .18s,box-shadow .18s;
+  }
+  .swap:hover{transform:rotate(180deg)}
+  .swap:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  /* ---------- editor panes ---------- */
+  .editor{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet);box-shadow:7px 7px 0 rgba(34,34,58,.9);animation:rise .5s .16s ease both}
+  .pane{display:flex;flex-direction:column;min-width:0}
+  .pane + .pane{border-left:2.5px solid var(--line)}
+  .pane-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:var(--ink);color:var(--paper);padding:10px 14px;
+  }
+  .pane-head .lbl{font-weight:700;font-size:15px}
+  .pane-head .lbl small{font-family:var(--mono);font-weight:400;font-size:11px;color:#f3d9a4;letter-spacing:.05em;display:block}
+  .pane-head .tag{font-family:var(--mono);font-size:11px;border:1.5px solid #f3d9a4;color:#f3d9a4;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  textarea{
+    width:100%;flex:1;min-height:260px;border:0;outline:none;resize:vertical;
+    padding:18px 18px 14px;font-size:19px;line-height:1.85;background:var(--sheet);color:var(--ink);
+    background-image:repeating-linear-gradient(transparent 0 35px,rgba(34,34,58,.08) 35px 36px);
+    background-attachment:local;
+  }
+  textarea::placeholder{color:#9a9ab0}
+  textarea.bijoy{font-family:var(--mono);font-size:17px;line-height:1.9;letter-spacing:.01em}
+  textarea.unicode{font-family:var(--bn)}
+  textarea:focus{background-color:#fffef9}
+  .pane-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:2px dashed rgba(34,34,58,.35);background:var(--paper-2);flex-wrap:wrap}
+  .counts{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft)}
+  .counts b{color:var(--ink)}
+  .btn{
+    font-family:var(--bn);font-weight:700;font-size:14px;cursor:pointer;
+    border:2px solid var(--line);border-radius:8px;padding:8px 16px;background:var(--sheet);color:var(--ink);
+    box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.red{background:var(--red);color:#fff;border-color:var(--red-dark);box-shadow:3px 3px 0 var(--ink)}
+  .btn.copied{background:var(--green);border-color:#145c39;color:#fff}
+  .hint{
+    display:none;margin-top:12px;border:2px solid var(--red);background:#fdeceb;color:#7b1f14;
+    border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.55;
+    align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
+  }
+  .hint.show{display:flex;animation:rise .3s ease both}
+  .hint button{flex-shrink:0}
+  /* ---------- round-trip badge ---------- */
+  .rt{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;font-family:var(--mono);font-size:13px;min-height:24px;animation:rise .5s .2s ease both}
+  .rt .dot{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block}
+  .rt.ok .dot{background:var(--green)}
+  .rt.ok{color:var(--green);font-weight:700}
+  .rt.bad .dot{background:var(--red)}
+  .rt.bad{color:var(--red);font-weight:700}
+  /* ---------- quick phrases ---------- */
+  .quick{margin-top:26px;animation:rise .5s .24s ease both}
+  .quick h2{font-size:15px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;text-align:center}
+  .quick h2 span{color:var(--red)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .chip{
+    font-family:var(--bn);font-size:15.5px;font-weight:600;cursor:pointer;
+    background:var(--sheet);border:2px solid var(--line);border-radius:999px;padding:9px 18px;
+    box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s;
+  }
+  .chip:hover{background:#ffe9c9;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .chip small{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:6px}
+  /* ---------- about ---------- */
+  details.about{
+    margin-top:30px;border:2.5px solid var(--line);border-radius:12px;background:var(--sheet);
+    box-shadow:5px 5px 0 rgba(34,34,58,.9);animation:rise .5s .28s ease both;
+  }
+  details.about summary{cursor:pointer;font-weight:700;font-size:16px;padding:15px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.about summary::-webkit-details-marker{display:none}
+  details.about summary::after{content:"+";font-family:var(--mono);font-size:22px;color:var(--red)}
+  details.about[open ] summary::after{content:"–"}
+  details.about .body{padding:0 20px 18px;line-height:1.8;font-size:15.5px;color:var(--ink-soft)}
+  details.about .body b{color:var(--ink)}
+  details.about .body code{font-family:var(--mono);font-size:13.5px;background:var(--paper-2);padding:1px 6px;border-radius:5px;color:var(--red-dark)}
+  details.about .body ul{margin:6px 0 6px 20px}
+  footer{text-align:center;margin-top:30px;color:var(--ink-soft);font-size:14px;line-height:1.7}
+  footer a{color:var(--red-dark);font-weight:700;text-decoration:none;border-bottom:2px solid var(--red)}
+  @media (max-width:760px){
+    .editor{grid-template-columns:1fr}
+    .pane + .pane{border-left:0;border-top:2.5px solid var(--line)}
+    textarea{min-height:190px}
+    .seg button{padding:10px 12px;font-size:14px}
+    body{padding:20px 12px 32px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="plate">
+      <div class="en">BIJOY &nbsp;⇄&nbsp; UNICODE</div>
+      <h1>বিজয় <span class="arrow">⇄</span> ইউনিকোড</h1>
+    </div>
+    <p class="sub"><b>Bijoy (SutonnyMJ) ↔ Unicode Bangla converter.</b><br>
+    বিজয় ফন্টের লেখা ইউনিকোডে, আর ইউনিকোড লেখা বিজয়ে — টাইপ করলেই সঙ্গে সঙ্গে রূপান্তর।<br>
+    সম্পূর্ণ অফলাইন, ব্রাউজারেই চলে — আপনার লেখা কোথাও পাঠানো হয় না। <span class="cursor"></span></p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="tablist" aria-label="Conversion direction">
+      <button id="dir-b2u" class="active" type="button">Bijoy → Unicode<small>বিজয় → ইউনিকোড</small></button>
+      <button id="dir-u2b" type="button">Unicode → Bijoy<small>ইউনিকোড → বিজয়</small></button>
+    </div>
+    <button class="swap" id="swapBtn" type="button" title="Swap direction / দিক বদলান" aria-label="Swap direction">⇄</button>
+  </div>
+
+  <div class="editor">
+    <section class="pane">
+      <div class="pane-head">
+        <div class="lbl"><span id="inLabel">Bijoy লেখা</span><small id="inSub">INPUT · SutonnyMJ / বিজয়</small></div>
+        <span class="tag" id="inTag">ASCII</span>
+      </div>
+      <textarea id="input" spellcheck="false" placeholder="এখানে লিখুন… / Type or paste here…"></textarea>
+      <div class="pane-foot">
+        <span class="counts" id="inCounts"><b>0</b> অক্ষর · <b>0</b> শব্দ</span>
+        <button class="btn" id="clearBtn" type="button">✕ মুছুন / Clear</button>
+      </div>
+    </section>
+    <section class="pane">
+      <div class="pane-head">
+        <div class="lbl"><span id="outLabel">ইউনিকোড বাংলা</span><small id="outSub">OUTPUT · Unicode</small></div>
+        <span class="tag" id="outTag">U+0980–U+09FF</span>
+      </div>
+      <textarea id="output" readonly spellcheck="false" placeholder="রূপান্তরিত লেখা এখানে আসবে…"></textarea>
+      <div class="pane-foot">
+        <span class="counts" id="outCounts"><b>0</b> অক্ষর · <b>0</b> শব্দ</span>
+        <button class="btn red" id="copyBtn" type="button">⧉ কপি করুন / Copy</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="hint" id="hint">
+    <span id="hintText"></span>
+    <button class="btn" id="hintSwitch" type="button">দিক বদলান / Switch</button>
+  </div>
+
+  <div class="rt" id="rtBadge"><span class="dot"></span><span id="rtText">লিখলেই রূপান্তর হবে — ফিরতি যাচাই এখানে দেখাবে</span></div>
+
+  <section class="quick">
+    <h2><span>❖</span> এক ক্লিকে দেখুন · Quick phrases</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <details class="about">
+    <summary>কীভাবে কাজ করে? · How it works &amp; সীমাবদ্ধতা</summary>
+    <div class="body">
+      <p><b>বিজয় কী?</b> বিজয় (SutonnyMJ) ইউনিকোডের আগের একটি এনকোডিং — এতে বাংলা অক্ষর ইংরেজি অক্ষরের কোডে লুকিয়ে থাকে
+      (যেমন <code>Avwg</code> মানে <code>আমি</code>)। সঠিক ফন্ট ছাড়া এটা পড়া যায় না। ইউনিকোডে প্রতিটি বাংলা অক্ষরের নিজস্ব কোড আছে,
+      তাই যেকোনো ডিভাইসে পড়া যায়।</p>
+      <p><b>রূপান্তর কীভাবে হয়?</b> দীর্ঘতম-মিল (longest-match) টেবিলে ~৩৭০টি যুক্তাক্ষর ও অক্ষর মেলানো হয়,
+      তারপর কার/রেফের অবস্থান বদলানো হয় — বিজয়ে <code>ি ে ৈ</code> অক্ষরের <b>আগে</b> আর রেফ (<code>©</code>) অক্ষরের <b>পরে</b> লেখা হয়,
+      ইউনিকোডে উল্টো। <code>ো/ৌ</code> বিজয়ে দুই ভাগে (<code>ে…া</code>) লেখা হয়, এখানে জোড়া লাগানো হয়।</p>
+      <p><b>সীমাবদ্ধতা (সত্যভাবে):</b></p>
+      <ul>
+        <li>প্রায় সব সাধারণ শব্দ ও যুক্তাক্ষর (ক্ষ, জ্ঞ, ত্র, স্ত্র, ক্ষ্ম ইত্যাদি) ঠিক রূপান্তর হয়। খুব বিরল যুক্তাক্ষর
+        (যেমন <code>ঙ্ম, ণ্ঢ, চ্ব</code>) সাধারণ পথে ভেঙে লেখা হয় — পড়তে ঠিক থাকে, তবে বিজয় বাইট-আকারে ভিন্ন হতে পারে।</li>
+        <li>বিজয় আউটপুট শুধু SutonnyMJ/বিজয় ফন্টে বাংলা দেখায় — এই পাতায় সেটা ইংরেজি অক্ষরের মতো দেখালেও সেটাই সঠিক।</li>
+        <li>য-ফলা যুক্ত <code>র‌্যাব</code>-এর মতো শব্দে ZWJ রাখা হয়; কিছু পুরনো বিজয় ফাইলে <code>œ/è</code>-এর মতো বিকল্প কোড থাকতে পারে।</li>
+      </ul>
+      <p><b>তথ্যসূত্র:</b> ম্যাপিং তৈরি হয়েছে <b>Avro (hitblast/avro.py)</b>, <b>BanglaKit bondhon</b> ও
+      <b>BanglaKit converter</b>-এর ওপেন-সোর্স টেবিল থেকে (MIT/Apache-2.0) — কৃতজ্ঞতাসহ। পরীক্ষা: ৩৫০টি bondhon ফিক্সচার,
+      ৬০+ গোল্ডেন জোড়া ও ৩২টি বাক্যে রাউন্ড-ট্রিপ যাচাই করা হয়েছে।</p>
+    </div>
+  </details>
+
+  <footer>
+    Built by <a href="https://github.com/nafiz-xd" target="_blank" rel="noopener">Nafiz Bin Azad (@nafiz-xd)</a> · CSE, Southeast University<br>
+    Bijoy ⇄ Unicode · 100% client-side · কোনো সার্ভার নেই, কোনো তথ্য সংগ্রহ নেই
+  </footer>
+</div>
+
+<script src="converter.js"></script>
+<script>
+(function(){
+  'use strict';
+  var input = document.getElementById('input');
+  var output = document.getElementById('output');
+  var inCounts = document.getElementById('inCounts');
+  var outCounts = document.getElementById('outCounts');
+  var copyBtn = document.getElementById('copyBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var swapBtn = document.getElementById('swapBtn');
+  var dirB2U = document.getElementById('dir-b2u');
+  var dirU2B = document.getElementById('dir-u2b');
+  var hint = document.getElementById('hint');
+  var hintText = document.getElementById('hintText');
+  var hintSwitch = document.getElementById('hintSwitch');
+  var rtBadge = document.getElementById('rtBadge');
+  var rtText = document.getElementById('rtText');
+  var inLabel = document.getElementById('inLabel'), inSub = document.getElementById('inSub'), inTag = document.getElementById('inTag');
+  var outLabel = document.getElementById('outLabel'), outSub = document.getElementById('outSub'), outTag = document.getElementById('outTag');
+
+  var direction = 'b2u'; // 'b2u' | 'u2b'
+
+  var PHRASES = [
+    'আমি বাংলায় গান গাই',
+    'আমার সোনার বাংলা',
+    'ভালোবাসি',
+    'বাংলাদেশ',
+    'ক্ষমা করো, জ্ঞানই শক্তি',
+    'আমি তোমায় ভালোবাসি'
+  ];
+
+  function countText(t){
+    var chars = Array.from(t).length;
+    var words = t.trim() ? t.trim().split(/\s+/).length : 0;
+    return {chars: chars, words: words};
+  }
+  function renderCounts(el, t){
+    var c = countText(t);
+    el.innerHTML = '<b>' + c.chars + '</b> অক্ষর · <b>' + c.words + '</b> শব্দ';
+  }
+  function hasBanglaUnicode(t){ return /[\u0980-\u09FF]/.test(t); }
+  function looksLikeBijoy(t){
+    return /[A-Za-z]/.test(t) && /[©‡†ˆ¨ª¡¬¯®¤š™›ÿ¶°±³µ·»¼½¾ÀÁÂÃÄÅÆÇÈÉÊËÌÎÏ×ØÙÚÛÜÝÞßàáâãäåçéêëìíîïðñòóôõö÷ùûüýþ]/.test(t);
+  }
+
+  function convert(){
+    var text = input.value;
+    var out = direction === 'b2u' ? bijoyToUnicode(text) : unicodeToBijoy(text);
+    output.value = out;
+    renderCounts(inCounts, text);
+    renderCounts(outCounts, out);
+    // direction-mismatch hint
+    if (text.trim()){
+      if (direction === 'b2u' && hasBanglaUnicode(text) && !looksLikeBijoy(text)){
+        hintText.textContent = 'মনে হচ্ছে এটা ইউনিকোড বাংলা — বিজয় থেকে রূপান্তরের জন্য ইউনিকোড লেখা নয়, দিক বদলে নিন।';
+        hint.classList.add('show');
+      } else if (direction === 'u2b' && looksLikeBijoy(text) && !hasBanglaUnicode(text)){
+        hintText.textContent = 'মনে হচ্ছে এটা বিজয় লেখা — ইউনিকোড থেকে রূপান্তরের জন্য বিজয় লেখা নয়, দিক বদলে নিন।';
+        hint.classList.add('show');
+      } else hint.classList.remove('show');
+    } else hint.classList.remove('show');
+    // live round-trip check: input -> output -> back should equal input
+    if (text.trim()){
+      var back = direction === 'b2u' ? unicodeToBijoy(out) : bijoyToUnicode(out);
+      var norm = function(s){ return s.normalize('NFC').replace(/[\u200C\u200D]/g, ''); };
+      if (norm(back) === norm(text)){
+        rtBadge.className = 'rt ok';
+        rtText.textContent = 'Round-trip ✓ — ফিরতি রূপান্তরে মূল লেখা মিলেছে';
+      } else {
+        rtBadge.className = 'rt bad';
+        rtText.textContent = 'Round-trip ✗ — এই লেখায় ফিরতি রূপান্তর পুরোপুরি মেলেনি (বিরল যুক্তাক্ষর হতে পারে)';
+      }
+    } else {
+      rtBadge.className = 'rt';
+      rtText.textContent = 'লিখলেই রূপান্তর হবে — ফিরতি যাচাই এখানে দেখাবে';
+    }
+  }
+
+  function setDirection(d){
+    direction = d;
+    dirB2U.classList.toggle('active', d === 'b2u');
+    dirU2B.classList.toggle('active', d === 'u2b');
+    if (d === 'b2u'){
+      inLabel.textContent = 'Bijoy লেখা'; inSub.textContent = 'INPUT · SutonnyMJ / বিজয়'; inTag.textContent = 'ASCII';
+      outLabel.textContent = 'ইউনিকোড বাংলা'; outSub.textContent = 'OUTPUT · Unicode'; outTag.textContent = 'U+0980–U+09FF';
+      input.classList.add('bijoy'); input.classList.remove('unicode');
+      output.classList.add('unicode'); output.classList.remove('bijoy');
+      input.placeholder = 'Bijoy লেখা এখানে দিন… যেমন: Avwg evsjvq';
+    } else {
+      inLabel.textContent = 'ইউনিকোড বাংলা'; inSub.textContent = 'INPUT · Unicode'; inTag.textContent = 'U+0980–U+09FF';
+      outLabel.textContent = 'Bijoy লেখা'; outSub.textContent = 'OUTPUT · SutonnyMJ / বিজয়'; outTag.textContent = 'ASCII';
+      input.classList.add('unicode'); input.classList.remove('bijoy');
+      output.classList.add('bijoy'); output.classList.remove('unicode');
+      input.placeholder = 'ইউনিকোড বাংলা এখানে লিখুন… যেমন: আমি বাংলায় গান গাই';
+    }
+    convert();
+    input.focus();
+  }
+
+  dirB2U.addEventListener('click', function(){ setDirection('b2u'); });
+  dirU2B.addEventListener('click', function(){ setDirection('u2b'); });
+  swapBtn.addEventListener('click', function(){
+    var oldOut = output.value;
+    setDirection(direction === 'b2u' ? 'u2b' : 'b2u');
+    if (oldOut) { input.value = oldOut; convert(); }
+  });
+  hintSwitch.addEventListener('click', function(){
+    setDirection(direction === 'b2u' ? 'u2b' : 'b2u');
+  });
+  input.addEventListener('input', convert);
+
+  clearBtn.addEventListener('click', function(){
+    input.value = ''; convert(); input.focus();
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = output.value;
+    if (!text){ copyBtn.textContent = 'কপি করার মতো কিছু নেই'; setTimeout(resetCopy, 1400); return; }
+    function done(){
+      copyBtn.textContent = '✓ কপি হয়েছে / Copied';
+      copyBtn.classList.add('copied');
+      setTimeout(resetCopy, 1600);
+    }
+    function resetCopy(){
+      copyBtn.textContent = '⧉ কপি করুন / Copy';
+      copyBtn.classList.remove('copied');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+    function fallbackCopy(t){
+      output.select();
+      try { document.execCommand('copy'); } catch(e){}
+      output.blur();
+    }
+  });
+
+  // quick phrase chips (direction-aware: they always demo correctly)
+  var chipsEl = document.getElementById('chips');
+  PHRASES.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.textContent = p;
+    b.addEventListener('click', function(){
+      input.value = direction === 'b2u' ? unicodeToBijoy(p) : p;
+      convert();
+      input.focus();
+      input.scrollIntoView({behavior:'smooth', block:'nearest'});
+    });
+    chipsEl.appendChild(b);
+  });
+
+  // demo on load
+  input.value = direction === 'b2u' ? 'Avwg evsjvq' : 'আমি বাংলায় গান গাই';
+  setDirection('b2u');
+})();
+</script>
+</body>
+</html>
